@@ -1,0 +1,4 @@
+---
+kubeconfig_fetch_local_dir: "{{ playbook_dir }}/artifacts"
+kubeconfig_fetch_filename: "kubeconfig-k8stest"
+kubeconfig_fetch_ready_timeout: 120

@@ -1,0 +1,34 @@
+---
+- name: Ensure the local artifacts directory exists
+  ansible.builtin.file:
+    path: "{{ kubeconfig_fetch_local_dir }}"
+    state: directory
+    mode: '0700'
+  delegate_to: localhost
+  become: false
+
+- name: Fetch admin.conf from the control node
+  ansible.builtin.fetch:
+    src: /etc/kubernetes/admin.conf
+    dest: "{{ kubeconfig_fetch_local_dir }}/{{ kubeconfig_fetch_filename }}"
+    flat: true
+
+- name: Point the fetched kubeconfig at the SSH-tunnelled local port
+  ansible.builtin.replace:
+    path: "{{ kubeconfig_fetch_local_dir }}/{{ kubeconfig_fetch_filename }}"
+    regexp: 'server: https://.*:6443'
+    replace: 'server: https://127.0.0.1:6443'
+  delegate_to: localhost
+  become: false
+
+- name: Assert all nodes are Ready
+  ansible.builtin.command: >-
+    kubectl --kubeconfig /etc/kubernetes/admin.conf
+    wait --for=condition=Ready nodes --all --timeout={{ kubeconfig_fetch_ready_timeout }}s
+  changed_when: false
+
+- name: Assert CoreDNS is Running
+  ansible.builtin.command: >-
+    kubectl --kubeconfig /etc/kubernetes/admin.conf
+    wait --for=condition=Ready pods -l k8s-app=kube-dns -n kube-system --timeout={{ kubeconfig_fetch_ready_timeout }}s
+  changed_when: false

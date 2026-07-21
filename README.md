@@ -54,7 +54,7 @@ kube-cluster/
   private IPs in the first public subnet (`10.21.0.11/12/13`), public IPs for
   SSH: `k8s-control-1`, `k8s-worker-1`, `k8s-worker-2`.
 - One shared security group, sourced from its own published module
-  (`dalziel-engineering/iac/terraform/modules/aws-security-group`): SSH from a
+  (`dalziel-engineering/automation/iac/terraform/modules/aws-security-group`): SSH from a
   single admin CIDR (`var.admin_cidr` — set this to your own IP; never commit
   the real value), kube API (6443), kubelet (10250), all TCP node-to-node, and
   Calico IP-in-IP (protocol 4) within the VPC CIDR. The kube API is not

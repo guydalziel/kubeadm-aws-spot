@@ -9,7 +9,7 @@ data "aws_ami" "this" {
 }
 
 module "network" {
-  source = "git::https://gitlab.com/dalziel-engineering/iac/terraform/modules/aws-vpc-lookup.git?ref=main"
+  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/terraform/modules/aws-vpc-lookup.git?ref=main"
 
   selector = {
     tags = {
@@ -26,7 +26,7 @@ module "network" {
 }
 
 module "sg_k8s_cluster" {
-  source = "git::https://gitlab.com/dalziel-engineering/iac/terraform/modules/aws-security-group.git?ref=v0.1.0"
+  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/terraform/modules/aws-security-group.git?ref=v0.1.0"
 
   name        = "k8s-cluster-sg"
   description = "Kubernetes cluster security group"

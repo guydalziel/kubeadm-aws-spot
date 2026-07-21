@@ -49,7 +49,7 @@
 
 - name: Allow Calico IP-in-IP overlay traffic (all nodes)
   ansible.posix.firewalld:
-    rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="ipip" accept'
+    rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="4" accept'
     permanent: true
     state: enabled
     immediate: true

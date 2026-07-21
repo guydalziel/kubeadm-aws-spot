@@ -1,0 +1,6 @@
+---
+kubeadm_init_pod_cidr: "192.168.0.0/16"
+kubeadm_init_cert_sans:
+  - "127.0.0.1"
+kubeadm_init_api_port: 6443
+kubeadm_init_api_wait_timeout: 120

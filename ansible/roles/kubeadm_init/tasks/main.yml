@@ -1,0 +1,41 @@
+---
+- name: Check for existing kubeadm admin.conf
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: _kubeadm_init_admin_conf
+
+- name: Render kubeadm init config
+  ansible.builtin.template:
+    src: kubeadm-config.yaml.j2
+    dest: /root/kubeadm-config.yaml
+    mode: '0600'
+  when: not _kubeadm_init_admin_conf.stat.exists
+
+- name: Run kubeadm init
+  ansible.builtin.command: kubeadm init --config /root/kubeadm-config.yaml
+  when: not _kubeadm_init_admin_conf.stat.exists
+  changed_when: true
+
+- name: Wait for the Kubernetes API to accept connections
+  ansible.builtin.wait_for:
+    host: "{{ private_ip }}"
+    port: "{{ kubeadm_init_api_port }}"
+    state: started
+    timeout: "{{ kubeadm_init_api_wait_timeout }}"
+
+- name: Ensure kubectl config directory exists
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/.kube"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0700'
+
+- name: Copy admin.conf for the SSH user
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ ansible_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0600'

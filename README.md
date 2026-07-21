@@ -49,14 +49,16 @@ kube-cluster/
 
 ## Architecture
 
-- VPC `k8stest` in eu-west-2 (`10.21.0.0/16`) with three public and three
+- VPC `k8stest` in eu-west-2, a configurable /16 (see `vpc.cidr` in
+  `aws-vpc-k8stest/terraform.tfvars.example`) with three public and three
   private /24 subnets across three AZs. Public subnets are tagged
   `kubernetes.io/role/elb`, private ones `kubernetes.io/role/internal-elb`.
   Single NAT gateway (accepted SPOF for a lab).
 - Three EC2 instances from the latest official Rocky Linux 10 aarch64 AMI,
   launched as spot with a configurable price cap (default 1 cent/hour), static
-  private IPs in the first public subnet (`10.21.0.11/12/13`), public IPs for
-  SSH: `k8s-control-1`, `k8s-worker-1`, `k8s-worker-2`.
+  private IPs in the VPC's first public subnet (see `instances` in
+  `aws-ec2-instances/terraform.tfvars.example`), public IPs for SSH:
+  `k8s-control-1`, `k8s-worker-1`, `k8s-worker-2`.
 - One shared security group, sourced from its own published module
   (`dalziel-engineering/automation/iac/terraform/modules/aws-security-group`): SSH from a
   single admin CIDR (`var.admin_cidr` — set this to your own IP; never commit
@@ -73,8 +75,10 @@ kube-cluster/
 ## Deployment order
 
 Requires OpenTofu/Terraform >= 1.10, Ansible with the collections from
-`requirements.yml`, and AWS credentials for the target account. All state
-lives in S3 (`gwd-tf-state-5no4q9`).
+`requirements.yml`, and AWS credentials for the target account. Each stack's
+state lives in S3 — the bucket isn't hardcoded (see `backend.hcl.example` in
+each stack directory); you'll need one already created and supply it at
+`init` time as shown below.
 
 ```sh
 # 0. Generate a key pair locally — the private key never leaves your machine
@@ -82,18 +86,22 @@ ssh-keygen -t ed25519 -f ~/.ssh/k8stest
 
 # 1. Key pair (registers the public key in AWS)
 cd terraform/aws-ec2-keypair
+cp backend.hcl.example backend.hcl             # fill in your own state bucket
 cp terraform.tfvars.example terraform.tfvars   # fill in public_key from ~/.ssh/k8stest.pub
-tofu init && tofu apply
+tofu init -backend-config=backend.hcl && tofu apply
 
 # 2. Network
 cd ../aws-vpc-k8stest
-cp terraform.tfvars.example terraform.tfvars
-tofu init && tofu apply
+cp backend.hcl.example backend.hcl             # same bucket, different key (see 10-backend.tf)
+cp terraform.tfvars.example terraform.tfvars   # pick a CIDR that doesn't collide with your other VPCs
+tofu init -backend-config=backend.hcl && tofu apply
 
 # 3. Instances + inventory
 cd ../aws-ec2-instances
-cp terraform.tfvars.example terraform.tfvars   # fill in admin_cidr with your own IP/32
-tofu init && tofu apply
+cp backend.hcl.example backend.hcl             # same bucket, different key (see 00-providers.tf)
+cp terraform.tfvars.example terraform.tfvars   # fill in admin_cidr with your own IP/32, and
+                                                # instance private_ips matching the VPC CIDR above
+tofu init -backend-config=backend.hcl && tofu apply
 
 # 4. Node prep, cluster bootstrap, and verification
 cd ../../ansible

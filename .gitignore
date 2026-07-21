@@ -3,6 +3,7 @@
 *.tfstate
 *.tfstate.*
 terraform/**/terraform.tfvars
+terraform/**/backend.hcl
 
 # Key material — never commit
 *.pem

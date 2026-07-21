@@ -21,10 +21,10 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name         = format("%s-subnet-public-%d", var.vpc.name, each.value.num)
-    SubnetType   = "public"
-    SubnetNumber = tostring(each.value.num)
-    "kubernetes.io/role/elb" = "1"    # Let K8s discover public subnets for ALBs/NLBs
+    Name                     = format("%s-subnet-public-%d", var.vpc.name, each.value.num)
+    SubnetType               = "public"
+    SubnetNumber             = tostring(each.value.num)
+    "kubernetes.io/role/elb" = "1" # Let K8s discover public subnets for ALBs/NLBs
   }
 }
 
@@ -37,9 +37,9 @@ resource "aws_subnet" "private" {
   map_public_ip_on_launch = false
 
   tags = {
-    Name         = format("%s-subnet-private-%d", var.vpc.name, each.value.num)
-    SubnetType   = "private"
-    SubnetNumber = tostring(each.value.num)
-    "kubernetes.io/role/internal-elb" = "1"    # Let K8s discover private subnets for internal ALBs/NLBs
+    Name                              = format("%s-subnet-private-%d", var.vpc.name, each.value.num)
+    SubnetType                        = "private"
+    SubnetNumber                      = tostring(each.value.num)
+    "kubernetes.io/role/internal-elb" = "1" # Let K8s discover private subnets for internal ALBs/NLBs
   }
 }

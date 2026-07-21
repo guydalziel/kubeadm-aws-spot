@@ -8,7 +8,7 @@ locals {
   azs = { for idx, name in local.selected_azs :
     tostring(idx + 1) => {
       name = name
-      num  = idx + 1 
+      num  = idx + 1
     }
   }
 

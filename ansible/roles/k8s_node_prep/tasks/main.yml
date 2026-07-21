@@ -1,0 +1,98 @@
+---
+- name: Disable swap immediately
+  ansible.builtin.command: swapoff -a
+  when: ansible_swaptotal_mb > 0
+  changed_when: true
+
+- name: Remove swap entries from fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^\s*.*\s+swap\s+.*$'
+    state: absent
+
+- name: Set SELinux permissive at runtime
+  ansible.posix.selinux:
+    policy: targeted
+    state: permissive
+
+- name: Persist SELinux permissive
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: '^SELINUX='
+    line: SELINUX=permissive
+
+- name: Install core packages
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - wget
+      - vim
+      - git
+      - socat
+      - conntrack
+      - iproute-tc
+      - kernel-modules-extra
+    state: present
+  register: _k8s_node_prep_core_packages
+
+- name: Persist Kubernetes kernel modules
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+    mode: '0644'
+
+- name: Load Kubernetes kernel modules
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - overlay
+    - br_netfilter
+
+- name: Configure bridge and forwarding sysctls
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/k8s.conf
+    state: present
+    reload: true
+  loop:
+    - key: net.bridge.bridge-nf-call-iptables
+      value: '1'
+    - key: net.bridge.bridge-nf-call-ip6tables
+      value: '1'
+    - key: net.ipv4.ip_forward
+      value: '1'
+
+- name: Add Kubernetes yum repo
+  ansible.builtin.yum_repository:
+    name: kubernetes
+    description: Kubernetes
+    baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ k8s_node_prep_k8s_version }}/rpm/"
+    enabled: true
+    gpgcheck: true
+    gpgkey: >-
+      https://pkgs.k8s.io/core:/stable:/v{{ k8s_node_prep_k8s_version }}/rpm/repodata/repomd.xml.key
+
+- name: Install Kubernetes packages
+  ansible.builtin.dnf:
+    name:
+      - kubelet
+      - kubeadm
+      - kubectl
+    state: present
+    enablerepo: kubernetes
+  register: _k8s_node_prep_packages
+
+- name: Enable kubelet service
+  ansible.builtin.systemd:
+    name: kubelet
+    enabled: true
+
+- name: Record Kubernetes node prep reboot requirement
+  ansible.builtin.set_fact:
+    k8s_node_prep_reboot_required: >-
+      {{ _k8s_node_prep_core_packages.changed or
+         _k8s_node_prep_packages.changed }}

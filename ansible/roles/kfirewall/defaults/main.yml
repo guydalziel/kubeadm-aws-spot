@@ -1,0 +1,2 @@
+---
+kfirewall_node_port_range: 30000-32767/tcp

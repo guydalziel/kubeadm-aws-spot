@@ -10,3 +10,7 @@ resources/**/terraform.tfvars
 # Generated artifacts
 ansible/artifacts/
 resources/aws-ec2-instances/inventory.yml
+
+# Session process/scratch artifacts — not part of the shipped project
+.superpowers/
+docs/superpowers/plans/

@@ -1,0 +1,21 @@
+---
+- name: Check for an existing kubelet.conf
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: _kubeadm_join_kubelet_conf
+
+- name: Generate a fresh join command on the control node
+  ansible.builtin.command: kubeadm token create --print-join-command
+  register: _kubeadm_join_command
+  delegate_to: "{{ groups['control'][0] }}"
+  when: not _kubeadm_join_kubelet_conf.stat.exists
+  changed_when: false
+
+- name: Join the cluster
+  ansible.builtin.command: "{{ _kubeadm_join_command.stdout }}"
+  register: _kubeadm_join_result
+  when: not _kubeadm_join_kubelet_conf.stat.exists
+  retries: "{{ kubeadm_join_retries }}"
+  delay: "{{ kubeadm_join_retry_delay }}"
+  until: _kubeadm_join_result is succeeded
+  changed_when: true

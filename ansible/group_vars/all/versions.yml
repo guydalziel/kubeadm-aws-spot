@@ -1,0 +1,20 @@
+---
+# Every version pin in this playbook lives here, and nowhere else — see
+# dalziel-engineering/reference/standards, ansible/CONFIGURATION.md.
+
+# Tracks pkgs.k8s.io's v{{ }} stable minor-version line, not a single patch
+# release — deliberate, not an oversight: kubelet/kubeadm/kubectl patch
+# releases within a minor line are installed as "latest available" by design.
+kubernetes_version: "1.36"
+
+cni_calico_version: "v3.29.1"
+
+# Deliberately NOT pinned to a specific containerd.io package build: this
+# value selects a package version from the Docker CE yum repo
+# (roles/containerd/tasks/main.yml), and confirming a real, currently
+# available build number requires querying that repo live. Verification for
+# this playbook is static-only (no network access to package repos), so
+# "latest" is the honest value rather than a guessed pin that might not
+# exist. Replace with a real containerd.io version string (e.g. "1.7.22")
+# once you can confirm it's available, and this comment should go with it.
+containerd_version: latest

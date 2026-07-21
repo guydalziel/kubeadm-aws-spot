@@ -3,7 +3,6 @@
   hosts: k8s
   become: true
   vars:
-    k8s_node_prep_k8s_version: "1.36"
     kfirewall_node_port_range: "30000-32767/tcp"
   tags:
     - prep

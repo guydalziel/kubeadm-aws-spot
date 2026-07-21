@@ -70,11 +70,11 @@
   ansible.builtin.yum_repository:
     name: kubernetes
     description: Kubernetes
-    baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ k8s_node_prep_k8s_version }}/rpm/"
+    baseurl: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/"
     enabled: true
     gpgcheck: true
     gpgkey: >-
-      https://pkgs.k8s.io/core:/stable:/v{{ k8s_node_prep_k8s_version }}/rpm/repodata/repomd.xml.key
+      https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm/repodata/repomd.xml.key
 
 - name: Install Kubernetes packages
   ansible.builtin.dnf:

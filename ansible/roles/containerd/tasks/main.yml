@@ -1,0 +1,72 @@
+---
+- name: Add Docker CE repo (contains containerd.io)
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/centos/docker-ce.repo
+    dest: /etc/yum.repos.d/docker-ce.repo
+    mode: '0644'
+
+- name: Install containerd.io package
+  ansible.builtin.dnf:
+    name: >-
+      {{ 'containerd.io'
+         if containerd_version == 'latest'
+         else 'containerd.io-' ~ containerd_version }}
+    state: present
+    enablerepo: docker-ce-stable
+  register: _containerd_package
+  notify: Restart containerd
+
+- name: Ensure containerd config directory exists
+  ansible.builtin.file:
+    path: /etc/containerd
+    state: directory
+    mode: '0755'
+
+- name: Check containerd config
+  ansible.builtin.stat:
+    path: /etc/containerd/config.toml
+  register: _containerd_config
+
+- name: Read existing containerd config
+  ansible.builtin.slurp:
+    path: /etc/containerd/config.toml
+  register: _containerd_config_content
+  when:
+    - _containerd_config.stat.exists
+    - _containerd_config.stat.size > 0
+
+- name: Generate default containerd config
+  ansible.builtin.command: containerd config default
+  register: _containerd_default_config
+  changed_when: true
+  when: >-
+    not _containerd_config.stat.exists or
+    _containerd_config.stat.size == 0 or
+    'version = ' not in (_containerd_config_content.content | default('') | b64decode)
+
+- name: Write containerd config.toml
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    content: "{{ _containerd_default_config.stdout }}"
+    mode: '0644'
+    backup: true
+  when: _containerd_default_config.stdout is defined
+  notify: Restart containerd
+
+- name: Configure SystemdCgroup driver
+  ansible.builtin.replace:
+    path: /etc/containerd/config.toml
+    regexp: '^(\s*)#?\s*SystemdCgroup\s*=\s*.*$'
+    replace: '\1SystemdCgroup = {{ containerd_systemd_cgroup | bool | lower }}'
+  notify: Restart containerd
+
+- name: Enable and start containerd service
+  ansible.builtin.systemd:
+    name: containerd
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Record containerd reboot requirement
+  ansible.builtin.set_fact:
+    containerd_reboot_required: "{{ _containerd_package.changed }}"

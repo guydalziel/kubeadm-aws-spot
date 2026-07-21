@@ -1,4 +1,4 @@
-# kube-cluster
+# kubeadm-aws-spot
 
 Lab project for standing up a plain kubeadm Kubernetes cluster on AWS EC2,
 from the network up, on Rocky Linux 10. Terraform (run with OpenTofu)
@@ -13,7 +13,7 @@ from a single allowlisted admin IP.
 ## Layout
 
 ```
-kube-cluster/
+kubeadm-aws-spot/
 ├── ansible/
 │   ├── site.yml                  Four plays: prep -> init+CNI -> join -> verify
 │   ├── ansible.cfg                Points at the generated inventory

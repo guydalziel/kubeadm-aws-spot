@@ -1,0 +1,47 @@
+---
+- name: Build Kubernetes-ready Rocky 10 nodes
+  hosts: k8s
+  become: true
+  vars:
+    k8s_node_prep_k8s_version: "1.36"
+    kfirewall_node_port_range: "30000-32767/tcp"
+  tags:
+    - prep
+  roles:
+    - k8s_node_prep
+    - containerd
+    - kfirewall
+
+  post_tasks:
+    - name: Reboot if kernel or critical packages updated
+      ansible.builtin.reboot:
+        msg: "Reboot after Kubernetes node preparation"
+        reboot_timeout: 600
+      when: >
+        (hostvars[inventory_hostname].k8s_node_prep_reboot_required | default(false)) or
+        (hostvars[inventory_hostname].containerd_reboot_required | default(false))
+
+- name: Initialise the control plane and CNI
+  hosts: control
+  become: true
+  tags:
+    - bootstrap
+  roles:
+    - kubeadm_init
+    - cni_calico
+
+- name: Join worker nodes to the cluster
+  hosts: workers
+  become: true
+  tags:
+    - bootstrap
+  roles:
+    - kubeadm_join
+
+- name: Fetch kubeconfig and verify the cluster
+  hosts: control
+  become: true
+  tags:
+    - bootstrap
+  roles:
+    - kubeconfig_fetch

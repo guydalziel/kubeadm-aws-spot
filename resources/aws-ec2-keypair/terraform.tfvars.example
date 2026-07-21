@@ -1,0 +1,8 @@
+deploy = {
+  environment = "testing"
+  region      = "eu-west-2"
+}
+
+name = "k8stest"
+
+public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleE user@example"

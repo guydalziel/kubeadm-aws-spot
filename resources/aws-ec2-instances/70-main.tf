@@ -1,0 +1,69 @@
+data "aws_ami" "this" {
+  most_recent = true
+  owners      = ["792107900819"] # Rocky Linux official
+
+  filter {
+    name   = "name"
+    values = ["Rocky-10-EC2-Base-*aarch64*"]
+  }
+}
+
+module "network" {
+  source = "git::https://gitlab.com/dalziel-engineering/iac/terraform/modules/aws-vpc-lookup.git?ref=main"
+
+  selector = {
+    tags = {
+      Vpc         = "k8stest"
+      Environment = "testing"
+    }
+  }
+
+  layers = ["public"]
+
+  subnet_tag_keys = {
+    layer = "SubnetType"
+  }
+}
+
+resource "aws_instance" "k8s" {
+  for_each = var.instances
+
+  ami                         = data.aws_ami.this.id
+  instance_type               = coalesce(each.value.instance_type, var.defaults.instance_type)
+  subnet_id                   = local.subnets.by_number["1"].id
+  private_ip                  = each.value.private_ip
+  vpc_security_group_ids      = [module.sg_k8s_cluster.security_group_id]
+  associate_public_ip_address = true
+  key_name                    = coalesce(each.value.key_pair, var.defaults.key_pair)
+
+  # Spot instance configuration
+  instance_market_options {
+    market_type = "spot"
+
+    spot_options {
+      max_price = var.spot_max_price
+    }
+  }
+
+  tags = {
+    Name = each.key
+  }
+
+  lifecycle {
+    precondition {
+      condition     = contains(keys(local.subnets.by_number), "1")
+      error_message = "VPC lookup did not return a public subnet numbered \"1\" — check that aws-vpc-k8stest tags its first public subnet SubnetNumber = \"1\"."
+    }
+  }
+}
+
+resource "local_file" "ansible_inventory" {
+  content = templatefile("${path.module}/../../templates/inventory.yml.tmpl", {
+    control_public_ip    = local.control_node.public_ip
+    control_private_ip   = local.control_node.private_ip
+    workers              = local.worker_nodes
+    ssh_private_key_file = var.ssh_private_key_file
+    vpc_cidr             = local.vpc.cidr_block
+  })
+  filename = "${path.module}/inventory.yml"
+}

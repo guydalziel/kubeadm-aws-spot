@@ -2,6 +2,7 @@
 **/.terraform/
 *.tfstate
 *.tfstate.*
+resources/**/terraform.tfvars
 
 # Key material — never commit
 *.pem

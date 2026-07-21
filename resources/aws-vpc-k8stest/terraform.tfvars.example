@@ -1,0 +1,9 @@
+deploy = {
+  region      = "eu-west-2"
+  environment = "testing"
+}
+
+vpc = {
+  name = "k8stest"
+  cidr = "10.21.0.0/16"
+}

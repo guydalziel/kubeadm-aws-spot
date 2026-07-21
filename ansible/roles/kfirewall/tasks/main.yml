@@ -1,0 +1,62 @@
+---
+- name: Ensure firewalld is installed
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Ensure firewalld is running
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: true
+    state: started
+
+- name: Allow NodePort services (workers only)
+  ansible.posix.firewalld:
+    port: "{{ kfirewall_node_port_range }}"
+    permanent: true
+    state: enabled
+    immediate: true   # apply now + persist
+  when:
+    - '"workers" in group_names'
+    - kfirewall_node_port_range is defined
+
+- name: Allow kubelet API (all nodes)
+  ansible.posix.firewalld:
+    port: 10250/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Allow control-plane ports
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    state: enabled
+    immediate: true
+  loop:
+    - 6443/tcp
+    - 2379-2380/tcp
+    - 10257/tcp
+    - 10259/tcp
+  when: '"control" in group_names'
+
+- name: Enable masquerade for pod networking
+  ansible.posix.firewalld:
+    masquerade: true
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Allow Calico IP-in-IP overlay traffic (all nodes)
+  ansible.posix.firewalld:
+    rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="ipip" accept'
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Allow Calico BGP traffic (all nodes)
+  ansible.posix.firewalld:
+    rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" port port="179" protocol="tcp" accept'
+    permanent: true
+    state: enabled
+    immediate: true

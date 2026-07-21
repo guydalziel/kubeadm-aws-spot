@@ -2,15 +2,14 @@
 **/.terraform/
 *.tfstate
 *.tfstate.*
-resources/**/terraform.tfvars
+terraform/**/terraform.tfvars
 
 # Key material — never commit
 *.pem
 
 # Generated artifacts
 ansible/artifacts/
-resources/aws-ec2-instances/inventory.yml
+terraform/aws-ec2-instances/inventory.yml
 
 # Session process/scratch artifacts — not part of the shipped project
 .superpowers/
-docs/superpowers/plans/

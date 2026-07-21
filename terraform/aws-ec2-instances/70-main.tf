@@ -76,7 +76,7 @@ resource "aws_instance" "k8s" {
 }
 
 resource "local_file" "ansible_inventory" {
-  content = templatefile("${path.module}/../../templates/inventory.yml.tmpl", {
+  content = templatefile("${path.module}/../templates/inventory.yml.tmpl", {
     control_public_ip    = local.control_node.public_ip
     control_private_ip   = local.control_node.private_ip
     workers              = local.worker_nodes

@@ -3,7 +3,7 @@ deploy = {
   region      = "eu-west-2"
 }
 
-admin_cidr = "203.0.113.0/32" # RFC 5737 documentation range — replace with your own IP/32
+admin_cidr = "203.0.113.0/32" # RFC 5737 documentation range; replace with your own IP/32
 
 defaults = {
   instance_type = "t4g.small"
@@ -11,7 +11,7 @@ defaults = {
 }
 
 instances = {
-  # These fall inside the VPC stack's first public subnet — adjust to match
+  # These fall inside the VPC stack's first public subnet; adjust to match
   # whatever cidr you chose in aws-vpc-k8stest/terraform.tfvars.
   k8s-control-1 = { private_ip = "10.0.0.11" }
   k8s-worker-1  = { private_ip = "10.0.0.12" }

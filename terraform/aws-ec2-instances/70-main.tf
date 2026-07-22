@@ -70,7 +70,7 @@ resource "aws_instance" "k8s" {
   lifecycle {
     precondition {
       condition     = contains(keys(local.subnets.by_number), "1")
-      error_message = "VPC lookup did not return a public subnet numbered \"1\" — check that aws-vpc-k8stest tags its first public subnet SubnetNumber = \"1\"."
+      error_message = "VPC lookup did not return a public subnet numbered \"1\"; check that aws-vpc-k8stest tags its first public subnet SubnetNumber = \"1\"."
     }
   }
 }

@@ -20,7 +20,7 @@ kubeadm-aws-spot/
 │   ├── requirements.yml           Collections: ansible.posix, community.general
 │   ├── artifacts/                 Fetched kubeconfig (gitignored)
 │   ├── group_vars/all/
-│   │   └── versions.yml           Every version pin, in one place — see
+│   │   └── versions.yml           Every version pin, in one place; see
 │   │                              dalziel-engineering/reference/standards,
 │   │                              ansible/CONFIGURATION.md
 │   └── roles/
@@ -37,7 +37,7 @@ kubeadm-aws-spot/
 │                                  tunnel, asserts the cluster is Ready
 └── terraform/
     ├── aws-ec2-keypair/           Registers an existing local SSH public key
-    │                              in AWS — no private key material ever
+    │                              in AWS. No private key material ever
     │                              enters this repo or Terraform state
     ├── aws-vpc-k8stest/           VPC: 3 AZs, public+private subnets, IGW,
     │                              single NAT GW, S3/DynamoDB gateway endpoints
@@ -61,11 +61,11 @@ kubeadm-aws-spot/
   `k8s-control-1`, `k8s-worker-1`, `k8s-worker-2`.
 - One shared security group, sourced from its own published module
   (`dalziel-engineering/automation/iac/terraform/modules/aws-security-group`): SSH from a
-  single admin CIDR (`var.admin_cidr` — set this to your own IP; never commit
+  single admin CIDR (`var.admin_cidr`: set this to your own IP; never commit
   the real value), kube API (6443), kubelet (10250), all TCP node-to-node, and
   Calico IP-in-IP (protocol 4) within the VPC CIDR. The kube API is not
-  exposed publicly — kubectl reaches it over an SSH tunnel.
-- kubeadm (version tracks whatever `kubelet`/`kubeadm` package was installed —
+  exposed publicly; kubectl reaches it over an SSH tunnel.
+- kubeadm (version tracks whatever `kubelet`/`kubeadm` package was installed;
   see `kubernetes_version` in `ansible/group_vars/all/versions.yml`, currently
   pinned to the `1.36` package repo) + containerd + Calico IPIP (pod CIDR
   `192.168.0.0/16`).
@@ -76,12 +76,12 @@ kubeadm-aws-spot/
 
 Requires OpenTofu/Terraform >= 1.10, Ansible with the collections from
 `requirements.yml`, and AWS credentials for the target account. Each stack's
-state lives in S3 — the bucket isn't hardcoded (see `backend.hcl.example` in
+state lives in S3; the bucket isn't hardcoded (see `backend.hcl.example` in
 each stack directory); you'll need one already created and supply it at
 `init` time as shown below.
 
 ```sh
-# 0. Generate a key pair locally — the private key never leaves your machine
+# 0. Generate a key pair locally. The private key never leaves your machine
 ssh-keygen -t ed25519 -f ~/.ssh/k8stest
 
 # 1. Key pair (registers the public key in AWS)
@@ -118,7 +118,7 @@ export KUBECONFIG=ansible/artifacts/kubeconfig-k8stest
 kubectl get nodes
 ```
 
-Run node prep alone — e.g. to practise `kubeadm init`/`join` by hand — with:
+Run node prep alone (e.g. to practise `kubeadm init`/`join` by hand) with:
 
 ```sh
 ansible-playbook site.yml --tags prep
@@ -126,7 +126,7 @@ ansible-playbook site.yml --tags prep
 
 ## Teardown
 
-Reverse order — nothing on the cluster is preserved:
+Reverse order; nothing on the cluster is preserved:
 
 ```sh
 cd terraform/aws-ec2-instances && tofu destroy

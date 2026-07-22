@@ -5,5 +5,5 @@ deploy = {
 
 vpc = {
   name = "k8stest"
-  cidr = "10.0.0.0/16" # any private (RFC 1918) /16 works — pick one that doesn't collide with your other VPCs
+  cidr = "10.0.0.0/16" # any private (RFC 1918) /16 works; pick one that doesn't collide with your other VPCs
 }

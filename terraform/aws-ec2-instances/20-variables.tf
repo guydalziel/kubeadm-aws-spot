@@ -32,7 +32,7 @@ variable "instances" {
 }
 
 variable "admin_cidr" {
-  description = "CIDR allowed SSH access to cluster nodes — your own admin IP, e.g. \"203.0.113.0/32\". Never commit the real value."
+  description = "CIDR allowed SSH access to cluster nodes: your own admin IP, e.g. \"203.0.113.0/32\". Never commit the real value."
   type        = string
 
   validation {

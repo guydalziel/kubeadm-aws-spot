@@ -13,7 +13,7 @@ variable "name" {
 }
 
 variable "public_key" {
-  description = "OpenSSH public key material — the contents of e.g. ~/.ssh/k8stest.pub. Generate it with: ssh-keygen -t ed25519 -f ~/.ssh/k8stest"
+  description = "OpenSSH public key material: the contents of e.g. ~/.ssh/k8stest.pub. Generate it with: ssh-keygen -t ed25519 -f ~/.ssh/k8stest"
   type        = string
 
   validation {

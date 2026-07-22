@@ -1,9 +1,9 @@
 ---
-# Every version pin in this playbook lives here, and nowhere else — see
+# Every version pin in this playbook lives here, and nowhere else; see
 # dalziel-engineering/reference/standards, ansible/CONFIGURATION.md.
 
 # Tracks pkgs.k8s.io's v{{ }} stable minor-version line, not a single patch
-# release — deliberate, not an oversight: kubelet/kubeadm/kubectl patch
+# release. Deliberate, not an oversight: kubelet/kubeadm/kubectl patch
 # releases within a minor line are installed as "latest available" by design.
 kubernetes_version: "1.36"
 

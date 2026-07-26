@@ -9,24 +9,24 @@ data "aws_ami" "this" {
 }
 
 module "network" {
-  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/terraform/modules/aws-vpc-lookup.git?ref=main"
+  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/modules/aws-vpc-lookup.git?ref=v0.1.0"
 
   selector = {
     tags = {
-      Vpc         = "k8stest"
-      Environment = "testing"
+      vpc         = "k8stest"
+      environment = "testing"
     }
   }
 
   layers = ["public"]
 
   subnet_tag_keys = {
-    layer = "SubnetType"
+    layer = "subnet-type"
   }
 }
 
 module "sg_k8s_cluster" {
-  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/terraform/modules/aws-security-group.git?ref=v0.1.0"
+  source = "git::https://gitlab.com/dalziel-engineering/automation/iac/modules/aws-security-group.git?ref=v0.1.0"
 
   name        = "k8s-cluster-sg"
   description = "Kubernetes cluster security group"
@@ -70,7 +70,7 @@ resource "aws_instance" "k8s" {
   lifecycle {
     precondition {
       condition     = contains(keys(local.subnets.by_number), "1")
-      error_message = "VPC lookup did not return a public subnet numbered \"1\"; check that aws-vpc-k8stest tags its first public subnet SubnetNumber = \"1\"."
+      error_message = "VPC lookup did not return a public subnet numbered \"1\"; check that aws-vpc-k8stest tags its first public subnet subnet-number = \"1\"."
     }
   }
 }

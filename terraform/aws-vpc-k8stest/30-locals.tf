@@ -14,9 +14,9 @@ locals {
 
   common_tags = merge(
     {
-      ManagedBy   = "terraform"
-      Environment = var.deploy.environment
-      Vpc         = var.vpc.name
+      managed-by  = "terraform"
+      environment = var.deploy.environment
+      vpc         = var.vpc.name
     },
     var.tags
   )

@@ -22,8 +22,8 @@ resource "aws_subnet" "public" {
 
   tags = {
     Name                     = format("%s-subnet-public-%d", var.vpc.name, each.value.num)
-    SubnetType               = "public"
-    SubnetNumber             = tostring(each.value.num)
+    subnet-type              = "public"
+    subnet-number            = tostring(each.value.num)
     "kubernetes.io/role/elb" = "1" # Let K8s discover public subnets for ALBs/NLBs
   }
 }
@@ -38,8 +38,8 @@ resource "aws_subnet" "private" {
 
   tags = {
     Name                              = format("%s-subnet-private-%d", var.vpc.name, each.value.num)
-    SubnetType                        = "private"
-    SubnetNumber                      = tostring(each.value.num)
+    subnet-type                       = "private"
+    subnet-number                     = tostring(each.value.num)
     "kubernetes.io/role/internal-elb" = "1" # Let K8s discover private subnets for internal ALBs/NLBs
   }
 }
